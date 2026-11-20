@@ -4,11 +4,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/**
- * All MySQL access lives here. The concurrency classes stay unchanged apart from
- * one-line calls into this class, always made OUTSIDE any lock so a slow query
- * never holds up other threads.
- */
+
 public class Database {
     // Credentials come from environment variables so the password never lands in Git.
     private static final String URL      = env("DB_URL", "jdbc:mysql://localhost:3306/hospital_db");
@@ -20,12 +16,10 @@ public class Database {
         return (v == null || v.isEmpty()) ? fallback : v;
     }
 
-    // One short-lived connection per call: simple and thread-safe (connections are never shared).
     private static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    /** Call once at startup: checks the connection and wipes old data so every run is clean. */
     public static boolean init() {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             s.executeUpdate("DELETE FROM dispense_log");
@@ -67,14 +61,11 @@ public class Database {
             patientId, medicine, quantity, pharmacist);
     }
 
-    /** Writes the stock level (insert or update). Call at start and again at the end. */
     public static void saveStock(String medicine, int quantity) {
         run("INSERT INTO medicine_stock (medicine, quantity) VALUES (?, ?) "
           + "ON DUPLICATE KEY UPDATE quantity = VALUES(quantity)", medicine, quantity);
     }
 
-    // Shared helper: runs one parameterised statement. Errors are printed, never thrown,
-    // so a database hiccup cannot kill a nurse/doctor/pharmacist thread.
     private static void run(String sql, Object... params) {
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) {
