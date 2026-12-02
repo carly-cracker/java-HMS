@@ -4,13 +4,20 @@ import java.util.concurrent.*;
 
 public class Main {
     public static void main(String[] args) throws Exception {
+        Database.init();                                   // connects and clears old data
+        Thread dbWriter = new Thread(new DBwriter(), "db-writer");
+        dbWriter.start();
+
         PatientRepository repository = new PatientRepository();
         for (int i = 1; i <= 100; i++) {
-            repository.add(new Patient(i, "Patient" + i, "Fever"));
+            Patient p = new Patient(i, "Patient" + i, "Fever");
+            repository.add(p); 
+            Database.savePatient(p); //creating patient row before anything works on them
         }
 
         MedicineInventory inventory = new MedicineInventory();
         inventory.addStock("Paracetamol", 50);
+        Database.saveStock("Paracetamol", 50);
 
         BlockingQueue<LabRequest> labRequestQueue = new ArrayBlockingQueue<>(20);
         BlockingQueue<LabResult> resultQueue = new ArrayBlockingQueue<>(20);
@@ -51,6 +58,11 @@ public class Main {
         if (!pool.awaitTermination(60, TimeUnit.SECONDS)) {
             pool.shutdownNow();
         }
+
+        // Save the final stock once
+        DBwriter.submit(() -> Database.saveStock("Paracetamol", inventory.getStock("Paracetamol")));
+        DBwriter.stop();
+        dbWriter.join();
 
         // Consistency check
         int consistent = 0;

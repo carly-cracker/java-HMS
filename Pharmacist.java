@@ -34,6 +34,8 @@ public class Pharmacist implements Runnable{
                 String patientName = repository.get(id).getPatient().getName();
                 if (inventory.dispenseMedicine("Paracetamol", 1)) {
                     counter.recordTreated();
+                    final int pid = id;
+                    DBwriter.submit(() -> Database.logDispense(pid, "Paracetamol", 1, name));
                     System.out.println("Pharmacist " + name + " gave 1 dose to " + patientName);
                 } else {
                     System.out.println("Pharmacist " + name + ": no stock left for " + patientName);

@@ -38,6 +38,10 @@ public class LabTech implements Runnable {
                 } finally {
                     labMachines.release();
                 }
+                final int pid = request.getRecord().getPatient().getId();
+                final String test = request.getTestName();
+                final String result = outcome;
+                DBwriter.submit(() -> Database.saveLabResult(pid, test, result));
                 // post the result AFTER releasing the machine, so a full result queue never holds a machine
                 resultQueue.put(new LabResult(request.getRecord(), request.getTestName(), outcome));
                 System.out.println("Lab tech " + name + " completed " + request + ": " + outcome);

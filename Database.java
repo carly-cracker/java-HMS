@@ -6,6 +6,8 @@ import java.sql.Statement;
 
 
 public class Database {
+    private static volatile boolean available = false;
+    public static boolean isAvailable() { return available; }
     // Credentials come from environment variables so the password never lands in Git.
     private static final String URL      = env("DB_URL", "jdbc:mysql://localhost:3306/hospital_db");
     private static final String USER     = env("DB_USER", "root");
@@ -28,9 +30,11 @@ public class Database {
             s.executeUpdate("DELETE FROM vitals");
             s.executeUpdate("DELETE FROM medicine_stock");
             s.executeUpdate("DELETE FROM patients");
+            available = true;
             System.out.println("MySQL connected: " + URL);
             return true;
         } catch (SQLException e) {
+            available = false;
             System.out.println("MySQL NOT available (" + e.getMessage() + ") - running in memory only");
             return false;
         }
@@ -67,6 +71,7 @@ public class Database {
     }
 
     private static void run(String sql, Object... params) {
+        if (!available) return;
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) {
                 ps.setObject(i + 1, params[i]);

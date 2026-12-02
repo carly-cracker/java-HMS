@@ -23,6 +23,9 @@ public class Doctor implements Runnable{
                 PatientRecord record = result.getRecord();
                 record.addTestResult(result.getTestName() + ": " + result.getOutcome());
                 record.addNote(name, "reviewed " + result.getTestName());
+                final int pid = record.getPatient().getId();
+                final String note = result.getTestName();
+                DBwriter.submit(() -> Database.saveNote(pid, name, note));
                 System.out.println("Dr. " + name + " reviewed " + result.getOutcome()
                         + " result for " + record.getPatient().getName());
             }

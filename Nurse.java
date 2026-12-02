@@ -24,7 +24,11 @@ public class Nurse implements Runnable { //MAKING NURSE RUNNABLE SO THAT IT CAN 
         try {
             for (int id = fromId; id <= toId; id++) {
                 PatientRecord record = repository.get(id);
-                record.recordVitals(36 + id % 4, 70 + id % 30);
+                int temp = 36 + id % 4; // Simulated temperature
+                int heartRate = 70 + id % 30; // Simulated heart rate
+                record.recordVitals(temp, heartRate);
+                final int pid = id;
+                DBwriter.submit(() -> Database.saveVitals(pid, temp, heartRate));
                 LabRequest request = new LabRequest(record, "Malaria test");
                 labRequestQueue.put(request);
                 System.out.println(name + " recorded vitals and requested " + request);

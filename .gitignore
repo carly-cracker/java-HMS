@@ -4,3 +4,4 @@ bin/
 .idea/
 *.iml
 .vscode/
+lib/*.jar
