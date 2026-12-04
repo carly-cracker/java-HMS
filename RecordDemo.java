@@ -5,7 +5,7 @@ public class RecordDemo {
     public static void main(String[] args) throws InterruptedException {
         PatientRepository repo = new PatientRepository();
         for (int i = 1; i <= 100; i++) {
-            repo.add(new Patient(i, "Patient" + i, "Fever"));
+            repo.registerOutpatient("Patient" + i, "Fever");
         }
         System.out.println("Patients registered: " + repo.size());
 

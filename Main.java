@@ -10,9 +10,22 @@ public class Main {
 
         PatientRepository repository = new PatientRepository();
         for (int i = 1; i <= 100; i++) {
-            Patient p = new Patient(i, "Patient" + i, "Fever");
-            repository.add(p); 
+            Patient p;
+            if (i % 10 < 6) {
+                p = repository.registerOutpatient("Patient" + i, "Fever");
+            } else if (i % 10 < 9) {
+                p = repository.registerInpatient("Patient" + i, "Stomach ache", "General", 2);
+            } else {
+                p = repository.registerEmergency("Patient" + i, "accident", 4);
+            }
             Database.savePatient(p); //creating patient row before anything works on them
+        }
+
+        // A second registration with an ID already in use must be rejected
+        try {
+            repository.register(new Outpatient(1, "Duplicate", "Fever"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Duplicate rejected: " + e.getMessage());
         }
 
         MedicineInventory inventory = new MedicineInventory();
@@ -72,7 +85,9 @@ public class Main {
             }
         }
         System.out.println("-----");
-        System.out.println("Patients registered:      " + repository.size());
+        System.out.println("  Outpatients:            " + repository.countByCategory("Outpatient"));
+        System.out.println("  Inpatients:             " + repository.countByCategory("Inpatient"));
+        System.out.println("  Emergency:              " + repository.countByCategory("Emergency"));
         System.out.println("Consistent records:       " + consistent + "/100");
         System.out.println("Paracetamol left:         " + inventory.getStock("Paracetamol"));
         System.out.println("Patients given medicine:  " + counter.getTreated());
